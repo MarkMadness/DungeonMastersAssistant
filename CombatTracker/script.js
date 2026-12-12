@@ -422,6 +422,35 @@ function removeFromCombat(creatureID) {
     reloadCombatOrder(combatOrder, remove);
 }
 
+function getHpStateClass(currentHp, totalHp) {
+    let safeTotalHp = Number(totalHp);
+    let safeCurrentHp = Number(currentHp);
+
+    if (!Number.isFinite(safeTotalHp) || safeTotalHp <= 0) {
+        return 'hp-critical';
+    }
+
+    if (!Number.isFinite(safeCurrentHp)) {
+        safeCurrentHp = 0;
+    }
+
+    let percentage = Math.round((safeCurrentHp / safeTotalHp) * 100);
+
+    if (percentage >= 100) {
+        return 'hp-full';
+    }
+
+    if (percentage >= 60) {
+        return 'hp-mostlyfull';
+    }
+
+    if (percentage >= 30) {
+        return 'hp-halfway';
+    }
+
+    return 'hp-critical';
+}
+
 function populateCombatOrder(addedCreature){
     idCount++;
 
@@ -456,54 +485,54 @@ function populateCombatOrder(addedCreature){
 }
 
 function reloadCombatOrder(tableRows, removeFromCombatCondition) {
-    // delete rows of table by id
+    // Rebuild table every time so row state never duplicates after removals/updates.
     let table = document.getElementById("combat-table");
     let container = document.getElementById("initiative-container");
-    
-    if (tableRows.length > 1 || removeFromCombatCondition == true){
+
+    if (table) {
         table.remove();
-
-        let tbl = document.createElement("table");
-        tbl.setAttribute('cellspacing', 0);
-        tbl.setAttribute('id', "combat-table");
-        let hRow = document.createElement("tr");
-        let thZero = document.createElement("th");
-            thZero.setAttribute('width', '80px');
-        let thOne = document.createElement("th");
-            thOne.setAttribute('width', '50px');
-        let thTwo = document.createElement("th");
-            thTwo.setAttribute('width', '225px');
-        let thThree = document.createElement("th");
-            thThree.setAttribute('width', '75px');
-        let thFour = document.createElement("th");
-            thFour.setAttribute('width', '75px');
-        let thFive = document.createElement("th");
-            thFive.setAttribute('width', '50px');
-
-        let textZero = document.createTextNode("Tier");
-        let textOne = document.createTextNode("#");
-        let textTwo = document.createTextNode("Name");
-        let textThree = document.createTextNode("HP");
-        let textFour = document.createTextNode("AC");
-        let textFive = document.createTextNode("X");
-
-        thZero.appendChild(textZero);
-        thOne.appendChild(textOne);
-        thTwo.appendChild(textTwo);
-        thThree.appendChild(textThree);
-        thFour.appendChild(textFour);
-        thFive.appendChild(textFive);
-
-        hRow.appendChild(thZero);
-        hRow.appendChild(thOne);
-        hRow.appendChild(thTwo);
-        hRow.appendChild(thThree);
-        hRow.appendChild(thFour);
-        hRow.appendChild(thFive);
-
-        tbl.appendChild(hRow);
-        container.appendChild(tbl);
     }
+
+    let tbl = document.createElement("table");
+    tbl.setAttribute('cellspacing', 0);
+    tbl.setAttribute('id', "combat-table");
+    let hRow = document.createElement("tr");
+    let thZero = document.createElement("th");
+        thZero.setAttribute('width', '80px');
+    let thOne = document.createElement("th");
+        thOne.setAttribute('width', '50px');
+    let thTwo = document.createElement("th");
+        thTwo.setAttribute('width', '225px');
+    let thThree = document.createElement("th");
+        thThree.setAttribute('width', '75px');
+    let thFour = document.createElement("th");
+        thFour.setAttribute('width', '75px');
+    let thFive = document.createElement("th");
+        thFive.setAttribute('width', '50px');
+
+    let textZero = document.createTextNode("Tier");
+    let textOne = document.createTextNode("#");
+    let textTwo = document.createTextNode("Name");
+    let textThree = document.createTextNode("HP");
+    let textFour = document.createTextNode("AC");
+    let textFive = document.createTextNode("X");
+
+    thZero.appendChild(textZero);
+    thOne.appendChild(textOne);
+    thTwo.appendChild(textTwo);
+    thThree.appendChild(textThree);
+    thFour.appendChild(textFour);
+    thFive.appendChild(textFive);
+
+    hRow.appendChild(thZero);
+    hRow.appendChild(thOne);
+    hRow.appendChild(thTwo);
+    hRow.appendChild(thThree);
+    hRow.appendChild(thFour);
+    hRow.appendChild(thFive);
+
+    tbl.appendChild(hRow);
+    container.appendChild(tbl);
 
     // Create element for new table so for loop below can function. 
     let tableNew = document.getElementById("combat-table");
@@ -519,7 +548,6 @@ function reloadCombatOrder(tableRows, removeFromCombatCondition) {
         let tdHP = document.createElement("td");
         let tdAC = document.createElement("td");
         let tdX = document.createElement("td");
-        let X = document.createTextNode("X");
 
         // instantiate values for creature from array index
         //let rowTier = tableRows[i][0];
@@ -582,8 +610,16 @@ function reloadCombatOrder(tableRows, removeFromCombatCondition) {
         tdName.setAttribute("onclick", onclickName);
         let onclickHP = "changeHP('" + rowHP + "/" + rowHPTotal + "/" + rowID + "')";
         tdHP.setAttribute("onclick", onclickHP);
-        let onclickX = 'removeFromCombat("' + rowID + '")';
-        tdX.setAttribute("onclick", onclickX);
+
+        let removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "remove-combat-btn";
+        removeButton.textContent = "X";
+        removeButton.addEventListener("click", function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            removeFromCombat(rowID);
+        });
 
         // Append to cells
         tdTier.appendChild(tier);
@@ -591,9 +627,10 @@ function reloadCombatOrder(tableRows, removeFromCombatCondition) {
         tdInit.className = "init";
         tdName.appendChild(name);
         tdHP.appendChild(hitpoints);
-        tdHP.className = "hitPoints hp-full";
+        tdHP.className = "hitPoints " + getHpStateClass(rowHP, rowHPTotal);
         tdAC.appendChild(armorclass);
-        tdX.appendChild(X);
+        tdX.className = "remove-cell";
+        tdX.appendChild(removeButton);
 
         // Append to rows
         tr.setAttribute('id', rowID);
@@ -632,6 +669,8 @@ function handleTierChange(rowId, tierValue, monsterName, monsterProfileType, par
     let cellHP = $(`#${rowId} .hitPoints`);
     cellHP.text(`${newMaxHP}/${newMaxHP}`);
     cellHP.attr('onclick', `changeHP('${newMaxHP}/${newMaxHP}/${rowId}')`);
+    cellHP.removeClass('hp-full hp-mostlyfull hp-halfway hp-critical');
+    cellHP.addClass(getHpStateClass(newMaxHP, newMaxHP));
 }
 
 function alterHitPointsBasedOnTier(monsterName, monsterProfileType, tierValue) {
@@ -816,6 +855,15 @@ function changeHP(hpPassed) {
         let newHPText = finalValue + '/' + hpTotal;
         console.log(newHPText);
         var newHPattribute = "changeHP('" + newHPText + "/" + id + "')";
+
+        // Keep combatOrder in sync so table redraws (like removeFromCombat) preserve HP changes.
+        for (let i = 0; i < combatOrder.length; i++) {
+            if (combatOrder[i][0] === id) {
+                combatOrder[i][3] = finalValue;
+                combatOrder[i][4] = hpTotal;
+                break;
+            }
+        }
     
         // second method attempting to change the text. Didn't work
         let cellHP = $(`#${id} .hitPoints`); // Use jQuery selector
@@ -825,17 +873,8 @@ function changeHP(hpPassed) {
         // removes classes beforehand to add new ones below
         cellHP.removeClass('hp-full hp-mostlyfull hp-halfway hp-critical'); // Use .removeClass() instead of classList.remove
     
-        //check percentage of monster health and add appropriate class for color
-        var percentage = Math.round((finalValue / hpTotal) * 100);
-        if (percentage >= 100) {
-            cellHP.addClass('hp-full'); // Use .addClass() instead of classList.add
-        } else if (percentage <= 99 && percentage >= 60) {
-            cellHP.addClass('hp-mostlyfull'); // Use .addClass() instead of classList.add
-        } else if (percentage <= 59 && percentage >= 30) {
-            cellHP.addClass('hp-halfway'); // Use .addClass() instead of classList.add
-        } else {
-            cellHP.addClass('hp-critical'); // Use .addClass() instead of classList.add
-        }
+        // Keep HP color/font styling synced with the current HP ratio.
+        cellHP.addClass(getHpStateClass(finalValue, hpTotal)); // Use .addClass() instead of classList.add
 
         // First attempt to change the text. Didn't work, but it did save the inputBox.value from before
         // // let row = document.getElementById(id);
