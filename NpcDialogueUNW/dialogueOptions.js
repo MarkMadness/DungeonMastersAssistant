@@ -1169,6 +1169,7 @@ const dialogueOptions = {
                 { id: "glintmereGildedEcho", text: "Gilded Echo" },
                 { id: "glintmereBrambleBroth", text: "Bramble & Broth" },
                 { id: "glintmereWyrdwoodRoost", text: "Wyrdwood Roost" },
+                { id: "glintmereRunestoneCrossing", text: "Runestone Crossing" },
                 { id: "glintmereShatterglassAtelier", text: "Shatterglass Atelier" },
             ]
         },
@@ -1709,9 +1710,89 @@ const dialogueOptions = {
 
             //#region Wyrdwood Roost
             glintmereWyrdwoodRoost: {
-                header: "A tree-grown structure serving as a home and adoption center for magical familiars. Branches arc overhead like a cathedral, and chirps, mews, and hisses echo gently through the air. Some eyes blink at you from the rafters... and vanish. There's no one here to talk to right now.",
-                options: []
+                header: "You are in the Wyrdwood Roost. Who are you talking to?",
+                options: [ { id: "glintmereWyrdwoodRoostNessaMossmantle", text: "Nessa Mossmantle" } ]
             },
+                glintmereWyrdwoodRoostNessaMossmantle: {
+                    title: "Nessa Mossmantle",
+                    header: `A towering, soft-spoken firbolg woman with moss growing on her shoulders. Small familiars nest in her hair and sleeves. 
+                    ` + $newPara + `"Greetings, traveler. What brings you to the Wyrdwood Roost?"`,
+                    options: [
+                        { id: "glintmereWyrdwoodRoostNessaMossmantleAskAboutRoost", text: "What is this place?" },
+                        { id: "glintmereWyrdwoodRoostNessaMossmantleAskAboutFamiliars", text: "What are these familiars?" },
+                        { id: "glintmereWyrdwoodRoostNessaMossmantleAskAboutHer", text: "Who are you?" },
+                        { id: "goodbye", text: "Goodbye", goBack: true }
+                    ]
+                },
+                    glintmereWyrdwoodRoostNessaMossmantleAskAboutRoost: {
+                        title: "Nessa Mossmantle",
+                        header: `“The Wyrdwood Roost is a sanctuary for those who seek harmony with the forest and its creatures. Here, we live in balance with nature and protect the ancient woods.”`,
+                        options: [
+                            { id: "goodbye", text: "Goodbye", goBack: true }
+                        ]
+                    },
+                    glintmereWyrdwoodRoostNessaMossmantleAskAboutFamiliars: {
+                        title: "Nessa Mossmantle",
+                        header: `“These familiars are magical creatures that have bonded with the residents of the Roost. They assist us in our daily tasks and help maintain the balance of nature around Glintmere.”`,
+                        options: [
+                            { id: "goodbye", text: "Goodbye", goBack: true }
+                        ]
+                    },
+                    glintmereWyrdwoodRoostNessaMossmantleAskAboutHer: {
+                        title: "Nessa Mossmantle",
+                        header: `“I am Nessa Mossmantle, a guardian of the Wyrdwood Roost. I have dedicated my life to protecting the precious creatures of Arezoth who deserve a home among us humanoids.”`,
+                        options: [
+                            { id: "goodbye", text: "Goodbye", goBack: true }
+                        ]
+                    },
+
+            //#endregion
+
+            //#region Runestone Crossing
+            glintmereRunestoneCrossing: {
+                header: "You arrive at Runestone Crossing. Who are you talking to?",
+                options: [
+                    { id: "glintmereBronwynHearthrune", text: "Bronwyn Hearthrune" },
+                    { id: "glintmerePipDuskwhistle", text: "Pip Duskwhistle" }
+                ]
+            },
+                glintmereBronwynHearthrune: {
+                    title: "Bronwyn Hearthrune",
+                    header: `A stout, silver-braided dwarf woman with glowing runes tattooed along her forearms.
+                    ` + $newPara + `“Greetings, traveler! Ya need a room?”`,
+                    options: [
+                        { 
+                            id: "glintmereBronwynHearthruneShop", 
+                            text: "Shop", 
+                            openStore: true,
+                            storeData: {
+                                title: "Bronwyn Hearthrune's Shop",
+                                items: [
+                                    { name: "Inn Stay - Modest", price: 50 },
+                                    { name: "Inn Stay - Comfortable", price: 80 },
+                                ]
+                            }
+                        },
+                        { id: "goodbye", text: "Goodbye.", goBack: true }
+                    ]
+                },
+                glintmerePipDuskwhistle: {
+                    title: "Pip Duskwhistle",
+                    header: `A wiry goblin custodian in an oversized, patched academy robe. He whistles a cheerful tune as he dusts the hallways.
+                    ` + $newPara + `"Can't talk. Gonna clean."`,
+                    options: [
+                        { id: "glintmerePipDuskwhistleShopTalk", text: "Talk" },
+                        { id: "goodbye", text: "Goodbye.", goBack: true }
+                    ]
+                },
+                    glintmerePipDuskwhistleShopTalk: {
+                        title: "Pip Duskwhistle",
+                        header: `The goblin looks up briefly from his dusting, giving you a quick nod before returning to his work.
+                        ` + $newPara + `"I said I can't talk, you pesky adventurer!"`,
+                        options: [
+                            { id: "goodbye", text: "Goodbye.", goBack: true }
+                        ]
+                    },
             //#endregion
 
             //#region Shatterglass Atelier
